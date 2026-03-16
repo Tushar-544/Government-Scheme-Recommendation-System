@@ -1,0 +1,82 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) || request.resource.data.uid == request.auth.uid;
+    }
+    
+    function uidNotModified() {
+      return !('uid' in request.resource.data) || request.resource.data.uid == resource.data.uid;
+    }
+    
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+    
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+    
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'name', 'email']) &&
+             data.uid is string && data.uid.size() > 0 && data.uid.size() < 100 &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.email is string && isValidEmail(data.email) &&
+             (!('age' in data) || (data.age is number && data.age >= 0 && data.age <= 150)) &&
+             (!('gender' in data) || (data.gender is string && data.gender in ['Male', 'Female', 'Other'])) &&
+             (!('occupation' in data) || (data.occupation is string && data.occupation.size() <= 100)) &&
+             (!('income' in data) || (data.income is number && data.income >= 0)) &&
+             (!('state' in data) || (data.state is string && data.state.size() <= 100)) &&
+             (!('category' in data) || (data.category is string && data.category in ['General', 'OBC', 'SC', 'ST', 'EWS']));
+    }
+    
+    function isValidRecommendation(data) {
+      return data.keys().hasAll(['userId', 'schemeId', 'reason', 'score']) &&
+             data.userId is string && data.userId.size() > 0 && data.userId.size() < 100 &&
+             data.schemeId is string && data.schemeId.size() > 0 && data.schemeId.size() < 100 &&
+             data.reason is string && data.reason.size() > 0 && data.reason.size() < 2000 &&
+             data.score is number && data.score >= 0 && data.score <= 100;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+    
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(request.resource.data) && uidUnchanged();
+      allow update: if isOwner(userId) && isValidUser(request.resource.data) && uidNotModified();
+      allow delete: if isOwner(userId);
+    }
+    
+    match /schemes/{schemeId} {
+      // Anyone can read schemes (even unauthenticated, for SEO/public access)
+      // But for safety, let's require authentication to read
+      allow read: if isAuthenticated();
+      // Only admins can write schemes. For now, we allow authenticated users to create them 
+      // just to seed the database, but in production this should be restricted.
+      allow create, update, delete: if isAuthenticated(); 
+    }
+    
+    match /recommendations/{recommendationId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid && isValidRecommendation(request.resource.data);
+      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid && request.resource.data.userId == request.auth.uid && isValidRecommendation(request.resource.data);
+      allow delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+  }
+}
