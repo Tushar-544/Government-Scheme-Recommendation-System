@@ -1,20 +1,21 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Government Scheme Recommendation System
 
-# Run and deploy your AI Studio app
+A full-stack AI-powered web application that helps citizens discover government schemes they are eligible for based on their personal profile.
 
-This contains everything you need to run your app locally.
+##  Features
+* **Personalized Recommendations:** Uses AI to match users with relevant government schemes based on age, income, state, and category.
+* **Smart Matching Logic:** Evaluates complex eligibility criteria instantly.
+* **User Profiles:** Secure authentication and profile management.
+* **Responsive Design:** Beautiful, mobile-friendly UI built with Tailwind CSS.
 
-View your app in AI Studio: https://ai.studio/apps/6ed540a1-1a59-40d1-86af-68c4fa5d94f7
+##  Tech Stack
+* **Frontend:** React.js, Tailwind CSS, Lucide Icons
+* **Backend:** Firebase (Authentication & Firestore Database)
+* **AI Engine:** Google Gemini LLM API (for recommendation logic)
 
-## Run Locally
+##  How to Run Locally
 
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/Tushar-544/Government-Scheme-Recommendation-System.git
+   cd Government-Scheme-Recommendation-System
