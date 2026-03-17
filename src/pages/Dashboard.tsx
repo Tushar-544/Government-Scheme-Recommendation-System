@@ -16,7 +16,7 @@ export function Dashboard() {
   useEffect(() => {
     if (!profile) return;
     
-    // Check if profile is complete enough
+   
     if (!profile.age || !profile.income || !profile.state) {
       return;
     }

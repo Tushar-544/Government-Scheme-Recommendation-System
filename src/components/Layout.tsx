@@ -2,9 +2,10 @@ import React from 'react';
 import { Link, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import { ShieldCheck, LogOut, User as UserIcon, LayoutDashboard, Search } from 'lucide-react';
+import { AuthModal } from './AuthModal';
 
 export function Layout() {
-  const { user, profile, login, logout } = useAuth();
+  const { user, profile, setShowAuthModal, logout } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -47,10 +48,10 @@ export function Layout() {
                 </>
               ) : (
                 <button
-                  onClick={login}
+                  onClick={() => setShowAuthModal(true)}
                   className="bg-indigo-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-indigo-700 transition-colors"
                 >
-                  Login with Google
+                  Login / Sign Up
                 </button>
               )}
             </div>
@@ -65,6 +66,7 @@ export function Layout() {
           &copy; {new Date().getFullYear()} GovMatch - Indian Government Scheme Recommendation System.
         </div>
       </footer>
+      <AuthModal />
     </div>
   );
 }

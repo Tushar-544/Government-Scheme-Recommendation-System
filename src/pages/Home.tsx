@@ -4,7 +4,7 @@ import { Navigate, Link } from 'react-router-dom';
 import { ShieldCheck, Search, Zap, CheckCircle } from 'lucide-react';
 
 export function Home() {
-  const { user, login } = useAuth();
+  const { user, setShowAuthModal } = useAuth();
 
   if (user) {
     return <Navigate to="/dashboard" />;
@@ -24,11 +24,11 @@ export function Home() {
       </p>
       <div className="flex flex-col sm:flex-row gap-4">
         <button
-          onClick={login}
+          onClick={() => setShowAuthModal(true)}
           className="bg-indigo-600 text-white px-8 py-4 rounded-xl font-bold text-lg shadow-lg hover:bg-indigo-700 hover:shadow-xl transition-all flex items-center justify-center gap-2"
         >
           <ShieldCheck className="h-6 w-6" />
-          Get Started with Google
+          Get Started
         </button>
         <Link
           to="/schemes"
